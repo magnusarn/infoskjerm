@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { DATA_TYPES, REFRESH, type Slide } from "@/lib/types";
 import Clock from "./Clock";
+import { isQuiet } from "@/lib/quiet";
 import WeatherView from "./slides/Weather";
 import DeparturesView from "./slides/Departures";
 import CalendarView from "./slides/Calendar";
@@ -85,8 +86,9 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
     const timers: ReturnType<typeof setInterval>[] = [];
     slides.forEach((s, i) => {
       if (!(DATA_TYPES as readonly string[]).includes(s.type)) return;
-      load(i);
-      timers.push(setInterval(() => load(i), (REFRESH[s.type] ?? 300) * 1000));
+      load(i); // alltid én gang ved oppstart, så skjermen aldri står tom
+      // Ingen oppdateringer i stille timer (TV-ene er av)
+      timers.push(setInterval(() => !isQuiet() && load(i), (REFRESH[s.type] ?? 300) * 1000));
     });
     return () => timers.forEach(clearInterval);
   }, [slides, load]);
@@ -149,10 +151,15 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
     return () => (window.removeEventListener("mousemove", onMove), clearTimeout(t));
   }, []);
 
-  // ── Last siden på nytt ved ny deploy, og uansett hver 6. time ──
+  // ── Last siden på nytt ved ny deploy, hver 6. time, og når stille timer er over ──
   useEffect(() => {
     let first: string | undefined;
+    let wasQuiet = isQuiet();
     const check = async () => {
+      const quiet = isQuiet();
+      if (wasQuiet && !quiet) return location.reload(); // morgen: ny versjon og ferske data
+      wasQuiet = quiet;
+      if (quiet) return; // ingen kall mens TV-ene er av
       try {
         const { version } = await (await fetch("/api/version", { cache: "no-store" })).json();
         if (first === undefined) first = version;
@@ -161,7 +168,7 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
     };
     check();
     const a = setInterval(check, 2 * 60_000);
-    const b = setTimeout(() => location.reload(), 6 * 3600_000);
+    const b = setTimeout(() => !isQuiet() && location.reload(), 6 * 3600_000);
     return () => (clearInterval(a), clearTimeout(b));
   }, []);
 
