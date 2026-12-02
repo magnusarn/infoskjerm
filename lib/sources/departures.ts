@@ -81,7 +81,7 @@ async function getTripBoard(board: Board, walkFrom?: { lat: number; lon: number 
     method: "POST",
     headers: { "Content-Type": "application/json", "ET-Client-Name": CLIENT },
     body: JSON.stringify({ query }),
-    next: { revalidate: 30 },
+    cache: "no-store" /* endres hvert halve minutt: ikke cache, sparer Vercel Runtime Cache-skrivinger */,
   });
   if (!res.ok) throw new Error(`Entur svarte ${res.status}`);
   const json = await res.json();
@@ -155,7 +155,7 @@ async function getBoardAt(board: Board, stopId: string): Promise<BoardData & { _
     method: "POST",
     headers: { "Content-Type": "application/json", "ET-Client-Name": CLIENT },
     body: JSON.stringify({ query: query(board, stopId) }),
-    next: { revalidate: 20 },
+    cache: "no-store" /* endres hvert halve minutt: ikke cache, sparer Vercel Runtime Cache-skrivinger */,
   });
   if (!res.ok) throw new Error(`Entur svarte ${res.status}`);
   const json = await res.json();

@@ -50,7 +50,7 @@ async function getMetals(): Promise<Metal[]> {
   const to = new Date();
   const from = new Date(Date.now() - 40 * 86400_000);
   const [spotRes, histRes] = await Promise.all([
-    fetch(`${KAR}/spot-metal-prices`, { next: { revalidate: 60 } }),
+    fetch(`${KAR}/spot-metal-prices`, { cache: "no-store" }), // spotpris endres hele tiden: ikke cache (sparer cache-skrivinger)
     fetch(`${KAR}/prices?from=${ymd(from)}&to=${ymd(to)}`, { next: { revalidate: 3600 } }),
   ]);
   if (!spotRes.ok) throw new Error(`Spotpris svarte ${spotRes.status}`);
