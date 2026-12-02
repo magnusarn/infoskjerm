@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { DATA_TYPES, REFRESH, type Slide } from "@/lib/types";
 import Clock from "./Clock";
-import { isQuiet } from "@/lib/quiet";
+import { isQuiet, QUIET } from "@/lib/quiet";
 import WeatherView from "./slides/Weather";
 import DeparturesView from "./slides/Departures";
 import CalendarView from "./slides/Calendar";
@@ -47,6 +47,14 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
   const [index, setIndex] = useState(only ?? 0);
   const [cache, setCache] = useState<Record<number, Entry>>({});
   const [online, setOnline] = useState(true);
+  // Stille timer: vis en merknad om at dataene ikke oppdateres før om morgenen
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    const tick = () => setQuiet(isQuiet());
+    tick();
+    const t = setInterval(tick, 30_000);
+    return () => clearInterval(t);
+  }, []);
   const stageRef = useRef<HTMLDivElement>(null);
 
   // ── Skaler 1920×1080-scenen til hvilken som helst skjerm ──
@@ -219,6 +227,11 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
             ))}
           </div>
           <div className="meta">
+            {quiet && (
+              <span className="quiet-note">
+                Henter ikke nye data etter kl. {QUIET.from} · oppdateres igjen kl. {QUIET.to}
+              </span>
+            )}
             {unprotected && <span className="warn">Ikke beskyttet – sett SCREEN_KEY</span>}
             {!online && <span className="warn">Frakoblet – viser siste data</span>}
             {entry?.error && entry.data && <span className="warn">Kunne ikke oppdatere</span>}

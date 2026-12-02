@@ -69,6 +69,7 @@ body { -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums ta
 .dot.on { background: var(--gold); }
 .bottombar .meta { display: flex; gap: 24px; align-items: center; font-size: 22px; color: var(--muted); }
 .warn { color: var(--offwhite); background: var(--red); padding: 4px 14px; border-radius: 999px; font-weight: 600; }
+.quiet-note { color: var(--charcoal); background: var(--goldline); padding: 4px 14px; border-radius: 999px; font-weight: 600; }
 .demo { color: var(--charcoal); background: var(--gold); padding: 4px 14px; border-radius: 999px; font-weight: 700; letter-spacing: .08em; }
 .progress { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--accent); opacity: .7; animation: grow linear forwards; }
 @keyframes grow { from { width: 0; } to { width: 100%; } }
