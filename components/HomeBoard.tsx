@@ -235,23 +235,26 @@ function Weather({ d }: { d: WeatherData }) {
   );
 }
 
+/** Dempede farger, så ikonene skiller seg fra temperaturen uten å skrike */
+const WX = { sun: "#c4913a", moon: "#8a819b", cloud: "#7d858d", rain: "#4f7a9a", snow: "#86a3bb", fog: "#9a948a", bolt: "#c4913a" };
+
 /** Enkle strekikoner som passer papirpaletten (i stedet for emoji) */
 function WxIcon({ code, size }: { code: string; size: number }) {
   const night = code.endsWith("_night");
   const c = code.replace(/_(day|night|polartwilight)$/, "");
   const sun = (cx: number, cy: number, r: number) => (
-    <g>
-      <circle cx={cx} cy={cy} r={r} />
+    <g stroke={WX.sun}>
+      <circle cx={cx} cy={cy} r={r} fill="#f1dfb8" />
       {Array.from({ length: 8 }, (_, k) => {
         const a = (k * Math.PI) / 4;
         return <line key={k} x1={cx + Math.cos(a) * (r + 4)} y1={cy + Math.sin(a) * (r + 4)} x2={cx + Math.cos(a) * (r + 8)} y2={cy + Math.sin(a) * (r + 8)} />;
       })}
     </g>
   );
-  const moon = (cx: number, cy: number) => <path d={`M${cx + 4},${cy - 11} a11,11 0 1,0 8,16 a9,9 0 1,1 -8,-16z`} />;
-  const cloud = <path d="M15,40 h28 a9,9 0 0,0 0,-18 a12,12 0 0,0 -23,-3 a10,10 0 0,0 -5,21z" fill="var(--paper)" />;
-  const drops = (n: number) => Array.from({ length: n }, (_, k) => <line key={k} x1={20 + k * 9} y1={45} x2={17 + k * 9} y2={53} />);
-  const flakes = (n: number) => Array.from({ length: n }, (_, k) => <circle key={k} cx={20 + k * 9} cy={50} r={1.6} fill="currentColor" />);
+  const moon = (cx: number, cy: number) => <path d={`M${cx + 4},${cy - 11} a11,11 0 1,0 8,16 a9,9 0 1,1 -8,-16z`} stroke={WX.moon} fill="#e4e0ea" />;
+  const cloud = <path d="M15,40 h28 a9,9 0 0,0 0,-18 a12,12 0 0,0 -23,-3 a10,10 0 0,0 -5,21z" stroke={WX.cloud} fill="#e9e6df" />;
+  const drops = (n: number) => Array.from({ length: n }, (_, k) => <line key={k} x1={20 + k * 9} y1={45} x2={17 + k * 9} y2={53} stroke={WX.rain} />);
+  const flakes = (n: number) => Array.from({ length: n }, (_, k) => <circle key={k} cx={20 + k * 9} cy={50} r={1.9} fill={WX.snow} stroke={WX.snow} />);
 
   let body: React.ReactNode;
   if (c === "clearsky") body = night ? moon(30, 30) : sun(30, 30, 10);
@@ -266,7 +269,7 @@ function WxIcon({ code, size }: { code: string; size: number }) {
     body = (
       <>
         {[22, 30, 38].map((y, k) => (
-          <line key={y} x1={12 + k * 3} y1={y} x2={48 - k * 3} y2={y} />
+          <line key={y} x1={12 + k * 3} y1={y} x2={48 - k * 3} y2={y} stroke={WX.fog} />
         ))}
       </>
     );
@@ -277,13 +280,13 @@ function WxIcon({ code, size }: { code: string; size: number }) {
     body = (
       <>
         {cloud}
-        {c.includes("thunder") && <path d="M31,42 l-5,9 h6 l-4,8" />}
+        {c.includes("thunder") && <path d="M31,42 l-5,9 h6 l-4,8" stroke={WX.bolt} />}
         {!c.includes("thunder") && rain > 0 && drops(rain)}
         {snow > 0 && flakes(snow)}
         {sleet && (
           <>
             {drops(2)}
-            <circle cx={38} cy={50} r={1.6} fill="currentColor" />
+            <circle cx={38} cy={50} r={1.9} fill={WX.snow} stroke={WX.snow} />
           </>
         )}
       </>
