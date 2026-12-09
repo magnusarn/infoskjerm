@@ -504,6 +504,7 @@ function Calendar({ d, now, onOpen }: { d: CalendarData; now: Date; onOpen: (e: 
                   <span className="hb-ev-title">
                     {CAKE.test(e.title) && <Cake />}
                     {e.title}
+                    {e.tag && <span className="hb-ev-tag"> · {e.tag}</span>}
                   </span>
                   {ongoing && <span className="hb-ev-now">nå</span>}
                 </div>

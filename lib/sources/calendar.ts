@@ -1,5 +1,6 @@
 import ical, { type VEvent } from "node-ical";
 import type { CalendarSlide } from "../types";
+import { holidayEvents } from "./holidays";
 
 export type CalEvent = {
   title: string;
@@ -7,6 +8,8 @@ export type CalEvent = {
   end: string;
   allDay: boolean;
   location?: string;
+  /** Kort merknad etter tittelen, f.eks. «fridag» */
+  tag?: string;
   /** Beskrivelsen fra kalenderen (forkortet) */
   description?: string;
   /** Navn og farge på kalenderen hendelsen kommer fra (når slide har flere kalendere) */
@@ -31,7 +34,7 @@ export async function getCalendar(s: CalendarSlide): Promise<CalendarData> {
     ? s.calendars.map((c) => ({ ...c, url: process.env[c.env] }))
     : [{ name: "", color: "", env: "CALENDAR_ICS_URL", url: process.env.CALENDAR_ICS_URL }];
   const active = sources.filter((c) => c.url);
-  if (!active.length) {
+  if (!active.length && !s.holidays) {
     return { notConfigured: true, hint: `Legg inn ICS-lenken i ${sources.map((c) => c.env).join(" / ")}` };
   }
 
@@ -56,18 +59,21 @@ export async function getCalendar(s: CalendarSlide): Promise<CalendarData> {
       }
     })
   );
-  if (results.every((r) => r.events === null)) {
+  if (results.length && results.every((r) => r.events === null) && !s.holidays) {
     throw new Error(`Fikk ikke hentet kalenderen: ${results.map((r) => `${r.c.name || r.c.env} ${r.error}`).join("; ")}`);
   }
 
-  const events = results
-    .flatMap((r) => r.events ?? [])
+  const holidays = s.holidays ? holidayEvents(from, to, s.holidays.name, s.holidays.color) : [];
+  const events = [...holidays, ...results.flatMap((r) => r.events ?? [])]
     .filter((e) => new Date(e.end) > now)
     .sort((a, b) => a.start.localeCompare(b.start) || Number(b.allDay) - Number(a.allDay));
   return {
     events: events.slice(0, s.max ?? 12),
     calendars: s.calendars?.length
-      ? results.map((r) => ({ name: r.c.name, color: r.c.color, error: r.error, count: r.events?.length }))
+      ? [
+          ...results.map((r) => ({ name: r.c.name, color: r.c.color, error: r.error, count: r.events?.length })),
+          ...(s.holidays ? [{ name: s.holidays.name, color: s.holidays.color, count: holidays.length }] : []),
+        ]
       : undefined,
   };
 }

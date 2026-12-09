@@ -466,8 +466,10 @@ p.hb-row { font-size: 22px; }
 .hb-notice { font-size: 19px; color: var(--soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Kalender */
-.hb-cal-h { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.hb-legend { display: flex; gap: 18px; font-size: 19px; color: var(--soft); white-space: nowrap; }
+/* Fargeforklaringen står på egen linje under overskriften, så det er plass til alle kalenderne */
+.hb-cal-h { display: block; }
+.hb-cal-h .hb-h { margin-bottom: 10px; }
+.hb-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 19px; color: var(--soft); margin-bottom: 18px; }
 .hb-key { display: inline-flex; align-items: center; gap: 7px; }
 .hb-key i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .hb-key.off { text-decoration: line-through; opacity: 0.6; }
@@ -498,6 +500,7 @@ p.hb-row { font-size: 22px; }
 .hb-card-desc { font-size: 24px; line-height: 1.4; margin-top: 22px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
 .hb-card-close { font-size: 18px; color: var(--soft); margin-top: 28px; }
 .hb-cake { vertical-align: -7px; margin-right: 10px; }
+.hb-ev-tag { color: var(--soft); font-size: 21px; }
 .hb-ev.now .hb-ev-title { font-weight: 600; }
 .hb-ev-now { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 

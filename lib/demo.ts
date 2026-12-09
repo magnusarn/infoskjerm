@@ -1,3 +1,4 @@
+import { holidayEvents } from "./sources/holidays";
 /** Eksempeldata for ?demo=1 – nyttig for å se oppsettet før nøkler er på plass. */
 import type { Slide } from "./types";
 
@@ -93,7 +94,7 @@ export function demoData(slide: Slide): unknown {
         };
         const now = new Date().getHours();
         return {
-          calendars: slide.calendars.map((k) => ({ name: k.name, color: k.color })),
+          calendars: [...slide.calendars, ...(slide.holidays ? [slide.holidays] : [])].map((k) => ({ name: k.name, color: k.color })),
           events: [
             ev("Nissefest", 0, 0, 24, c, true),
             ev("Levering", 0, Math.max(now + 0.5, 7.5), Math.max(now + 0.75, 7.75), c),
@@ -105,7 +106,12 @@ export function demoData(slide: Slide): unknown {
             ev("Foreldremøte", 3, 18, 19.5, c),
             ev("Bursdag Ola", 4, 12, 12.5, a),
             ev("Cup", 5, 9, 15, b),
-          ].filter((e) => new Date(e.end) > new Date()),
+            ...(slide.holidays
+              ? holidayEvents(new Date(Date.now() - 86400_000), new Date(Date.now() + 7 * 86400_000), slide.holidays.name, slide.holidays.color)
+              : []),
+          ]
+            .filter((e) => new Date(e.end) > new Date())
+            .sort((x, y) => x.start.localeCompare(y.start) || Number(y.allDay) - Number(x.allDay)),
         };
       }
       return {

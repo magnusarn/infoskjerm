@@ -35,7 +35,15 @@ export type DeparturesSlide = Base & {
 };
 /** Én kalender (ICS-lenke i miljøvariabelen `env`), vist i fargen `color` */
 export type CalendarSource = { name: string; color: string; env: string };
-export type CalendarSlide = Base & { type: "calendar"; title: string; days?: number; calendars?: CalendarSource[]; max?: number };
+export type CalendarSlide = Base & {
+  type: "calendar";
+  title: string;
+  days?: number;
+  calendars?: CalendarSource[];
+  max?: number;
+  /** Norske høytider og offentlige fridager (regnes ut lokalt), vist som egen kalender */
+  holidays?: { name: string; color: string };
+};
 /** Én nyhetskilde. `urls` prøves i rekkefølge – første som svarer brukes. */
 export type Feed = { name: string; urls: string[] };
 export type NewsSlide = Base & { type: "news"; title: string; feeds: Feed[]; max?: number };

@@ -53,6 +53,8 @@ export const HJEMMESKJERM: Screen = {
         { name: "Felleskalender", color: "#3b5b7a", env: "HJEM_KAL_TEAM_GA" }, // het tidligere «Team GA»
         { name: "Barnehagen", color: "#b8643e", env: "HJEM_KAL_BARNEHAGEN" },
       ],
+      // Høytider og offentlige fridager, regnet ut i appen (ingen lenke nødvendig)
+      holidays: { name: "Høytider", color: "#b08a3e" },
     },
   ],
 };
