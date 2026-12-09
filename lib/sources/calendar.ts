@@ -12,7 +12,7 @@ export type CalEvent = {
   color?: string;
 };
 export type CalendarData =
-  | { events: CalEvent[]; calendars?: { name: string; color: string; error?: boolean }[] }
+  | { events: CalEvent[]; calendars?: { name: string; color: string; error?: string; count?: number }[] }
   | { notConfigured: true; hint: string };
 
 /**
@@ -43,11 +43,14 @@ export async function getCalendar(s: CalendarSlide): Promise<CalendarData> {
       try {
         // Ikke Vercel-cache: én skjerm leser kalenderen, så cachen sparer ingenting, men koster skrivinger
         const res = await fetch(c.url!, { cache: "no-store" });
-        if (!res.ok) throw new Error(`Kalenderen ${c.name || ""} svarte ${res.status}`);
-        return { c, events: parse(await res.text(), from, to, c.name || undefined, c.color || undefined) };
+        if (!res.ok) throw new Error(`svarte ${res.status}`);
+        const text = await res.text();
+        // Feil lenke (f.eks. delingslenke eller offentlig adresse til en privat kalender) gir en nettside, ikke en kalender
+        if (!text.includes("BEGIN:VCALENDAR")) throw new Error("lenken er ikke en iCal-kalender");
+        return { c, events: parse(text, from, to, c.name || undefined, c.color || undefined), error: undefined };
       } catch (e) {
         console.error("[calendar]", c.env, e);
-        return { c, events: null };
+        return { c, events: null, error: (e as Error).message };
       }
     })
   );
@@ -59,7 +62,9 @@ export async function getCalendar(s: CalendarSlide): Promise<CalendarData> {
     .sort((a, b) => a.start.localeCompare(b.start) || Number(b.allDay) - Number(a.allDay));
   return {
     events: events.slice(0, s.max ?? 12),
-    calendars: s.calendars?.length ? results.map((r) => ({ name: r.c.name, color: r.c.color, error: r.events === null || undefined })) : undefined,
+    calendars: s.calendars?.length
+      ? results.map((r) => ({ name: r.c.name, color: r.c.color, error: r.error, count: r.events?.length }))
+      : undefined,
   };
 }
 
