@@ -471,8 +471,14 @@ p.hb-row { font-size: 22px; }
 .hb-key i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .hb-key.off { text-decoration: line-through; opacity: 0.6; }
 .hb-days-list { display: flex; flex-direction: column; gap: 22px; }
+/* «I dag» og «I morgen» står i hvert sitt lyst tonede kort; senere dager er en rolig liste med små overskrifter */
+.hb-cal-day.near { background: #e9e1d2; border-radius: 8px; padding: 14px 20px 10px; }
+.hb-cal-day.near .hb-cal-label { font-size: 34px; border-bottom: 0; padding-bottom: 2px; }
+.hb-cal-day.near + .hb-cal-day.near { margin-top: -8px; }
+.hb-cal-day.later { padding: 0 20px; }
+.hb-cal-day.later .hb-cal-label { font-family: var(--sans); font-size: 19px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); border-bottom: 0; padding-bottom: 0; margin-bottom: 2px; }
+.hb-cal-day.near + .hb-cal-day.later { margin-top: 6px; }
 .hb-cal-day.cut, .hb-ev.cut { display: none; }
-.hb-cal-label.near { font-size: 36px; } /* «I dag» og «I morgen» 20 % større enn de andre dagene */
 .hb-cal-label { font-family: var(--hb-serif); font-size: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
 .hb-ev { display: grid; grid-template-columns: 5px 150px 1fr auto; align-items: center; gap: 14px; padding: 6px 0; font-size: 25px; }
 .hb-bar { align-self: stretch; border-radius: 3px; }

@@ -491,8 +491,8 @@ function Calendar({ d, now, onOpen }: { d: CalendarData; now: Date; onOpen: (e: 
       {d.events.length === 0 && <p className="hb-muted">Ingenting i kalenderen den neste uka.</p>}
       <div className="hb-days-list">
         {[...groups.entries()].map(([k, evs]) => (
-          <div key={k} className="hb-cal-day">
-            <div className={k === today || k === tomorrow ? "hb-cal-label near" : "hb-cal-label"}>{label(k)}</div>
+          <div key={k} className={k === today || k === tomorrow ? "hb-cal-day near" : "hb-cal-day later"}>
+            <div className="hb-cal-label">{label(k)}</div>
             {evs.map((e) => {
               const start = new Date(e.start);
               const end = new Date(e.end);
