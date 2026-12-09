@@ -51,6 +51,7 @@ export default function HomeBoard({
   };
   const failed = [at("weather"), at("departures"), at("calendar")].some((e) => e?.error && e.data);
   const fs = useFullscreen();
+  const shift = usePixelShift();
   // Trykk på en kalenderhendelse viser hele teksten i et kort; lukkes ved trykk eller etter 20 sek
   const [open, setOpen] = useState<CalEvent | null>(null);
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function HomeBoard({
   useWakeLock();
 
   return (
-    <div className="hb">
+    <div className="hb" style={{ transform: `translate(${shift.x}px, ${shift.y}px)` }}>
       <header className="hb-head">
         <div className="hb-date">{now ? cap(fmt(now, { weekday: "long", day: "numeric", month: "long" })) : ""}</div>
         <div className="hb-clock">{now ? hm(now) : ""}</div>
@@ -134,6 +135,25 @@ function useFullscreen() {
     (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
   };
   return { ...state, enter };
+}
+
+/**
+ * Skånsom mot innbrenning (OLED-skjermer): hele bildet flyttes noen få piksler i en langsom sirkel
+ * hvert 4. minutt, så faste streker og overskrifter aldri står på nøyaktig samme sted i timevis.
+ * Bevegelsen er så liten og sakte at den ikke merkes.
+ */
+function usePixelShift() {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    let step = 0;
+    const t = setInterval(() => {
+      step = (step + 1) % 12;
+      const a = (step / 12) * 2 * Math.PI;
+      setPos({ x: Math.round(Math.cos(a) * 8), y: Math.round(Math.sin(a) * 6) });
+    }, 4 * 60_000);
+    return () => clearInterval(t);
+  }, []);
+  return pos;
 }
 
 /** Holder skjermen våken (iPad/nettbrett) så lenge siden er synlig */

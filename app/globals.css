@@ -416,7 +416,7 @@ body { -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums ta
   color: var(--ink);
 }
 .home-stage { background: var(--paper); color: var(--ink); }
-.hb { position: absolute; inset: 0; padding: 56px 80px 40px; display: flex; flex-direction: column; }
+.hb { position: absolute; inset: 0; padding: 56px 80px 40px; display: flex; flex-direction: column; transition: transform 3s ease-in-out; }
 .hb-muted { color: var(--soft); }
 
 .hb-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 26px; border-bottom: 1.5px solid var(--ink); }
