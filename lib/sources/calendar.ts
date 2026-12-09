@@ -54,7 +54,9 @@ export async function getCalendar(s: CalendarSlide): Promise<CalendarData> {
       }
     })
   );
-  if (results.every((r) => r.events === null)) throw new Error("Fikk ikke hentet kalenderen");
+  if (results.every((r) => r.events === null)) {
+    throw new Error(`Fikk ikke hentet kalenderen: ${results.map((r) => `${r.c.name || r.c.env} ${r.error}`).join("; ")}`);
+  }
 
   const events = results
     .flatMap((r) => r.events ?? [])
