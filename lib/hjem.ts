@@ -47,7 +47,7 @@ export const HJEMMESKJERM: Screen = {
       refresh: 15 * 60,
       calendars: [
         { name: "Meg", color: "#5f7a5c", env: "HJEM_KAL_MEG" },
-        { name: "Team GA", color: "#3b5b7a", env: "HJEM_KAL_TEAM_GA" },
+        { name: "Felleskalender", color: "#3b5b7a", env: "HJEM_KAL_TEAM_GA" }, // het tidligere «Team GA»
         { name: "Barnehagen", color: "#b8643e", env: "HJEM_KAL_BARNEHAGEN" },
       ],
     },
