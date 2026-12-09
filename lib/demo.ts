@@ -103,7 +103,7 @@ export function demoData(slide: Slide): unknown {
             ev("Middag hos besteforeldre", 1, 17, 19, a),
             ev("Lagkamp borte", 2, 10, 12, b),
             ev("Foreldremøte", 3, 18, 19.5, c),
-            ev("Klipp", 4, 12, 12.5, a),
+            ev("Bursdag Ola", 4, 12, 12.5, a),
             ev("Cup", 5, 9, 15, b),
           ].filter((e) => new Date(e.end) > new Date()),
         };

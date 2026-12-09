@@ -470,6 +470,7 @@ p.hb-row { font-size: 22px; }
 .hb-bar { align-self: stretch; border-radius: 3px; }
 .hb-ev-t { color: var(--soft); font-size: 22px; white-space: nowrap; }
 .hb-ev-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-cake { vertical-align: -7px; margin-right: 10px; }
 .hb-ev.now .hb-ev-title { font-weight: 600; }
 .hb-ev-now { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 

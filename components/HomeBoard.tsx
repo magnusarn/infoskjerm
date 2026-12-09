@@ -350,6 +350,22 @@ function Row({ dep, min, walk }: { dep: Departure; min: number; walk?: number })
 
 /* ── Kalender ──────────────────────────────────────── */
 
+/** Stikkord som gir kake foran hendelsen */
+const CAKE = /bursdag|fødselsdag|bday|birthday|\bår\s+i\s+dag\b/i;
+
+/** Liten strektegnet kake i samme stil som værikonene */
+function Cake() {
+  return (
+    <svg className="hb-cake" width={36} height={36} viewBox="0 0 30 30" fill="none" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-label="Bursdag">
+      <path d="M15,4.5 c-1.6,1.8 -1.6,3.4 0,4.2 c1.6,-0.8 1.6,-2.4 0,-4.2z" fill="#e8b25a" stroke="#c4913a" />
+      <line x1={15} y1={9} x2={15} y2={13} stroke="#7d858d" />
+      <rect x={6} y={13} width={18} height={11} rx={2} fill="#f3dccf" stroke="#b8643e" />
+      <path d="M6,17.5 c2,1.6 4,1.6 6,0 c2,1.6 4,1.6 6,0 c2,1.6 4,1.6 6,0" stroke="#b8643e" />
+      <line x1={4} y1={24} x2={26} y2={24} stroke="#7d858d" />
+    </svg>
+  );
+}
+
 function Calendar({ d, now }: { d: CalendarData; now: Date }) {
   if ("notConfigured" in d) {
     return (
@@ -398,7 +414,10 @@ function Calendar({ d, now }: { d: CalendarData; now: Date }) {
                 <div key={`${e.cal}${e.start}${e.title}`} className={ongoing ? "hb-ev now" : "hb-ev"}>
                   <i className="hb-bar" style={{ background: e.color ?? "var(--ink)" }} />
                   <span className="hb-ev-t">{e.allDay ? "Hele dagen" : `${hm(start)}–${hm(end)}`}</span>
-                  <span className="hb-ev-title">{e.title}</span>
+                  <span className="hb-ev-title">
+                    {CAKE.test(e.title) && <Cake />}
+                    {e.title}
+                  </span>
                   {ongoing && <span className="hb-ev-now">nå</span>}
                 </div>
               );
