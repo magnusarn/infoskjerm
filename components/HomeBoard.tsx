@@ -51,6 +51,13 @@ export default function HomeBoard({
   };
   const failed = [at("weather"), at("departures"), at("calendar")].some((e) => e?.error && e.data);
   const fs = useFullscreen();
+  // Trykk på en kalenderhendelse viser hele teksten i et kort; lukkes ved trykk eller etter 20 sek
+  const [open, setOpen] = useState<CalEvent | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => setOpen(null), 20_000);
+    return () => clearTimeout(t);
+  }, [open]);
   useWakeLock();
 
   return (
@@ -69,9 +76,11 @@ export default function HomeBoard({
           <Panel entry={at("departures")}>{(d: DeparturesData) => now && <Departures d={d} now={now} />}</Panel>
         </section>
         <section className="hb-col hb-cal" ref={calRef}>
-          <Panel entry={at("calendar")}>{(d: CalendarData) => now && <Calendar d={d} now={now} />}</Panel>
+          <Panel entry={at("calendar")}>{(d: CalendarData) => now && <Calendar d={d} now={now} onOpen={setOpen} />}</Panel>
         </section>
       </div>
+
+      {open && <EventCard e={open} onClose={() => setOpen(null)} />}
 
       <footer className="hb-foot">
         <span>Vær: MET Norway / Yr · Sanntid: Entur · Kalender: Google</span>
@@ -351,7 +360,8 @@ function Row({ dep, min, walk }: { dep: Departure; min: number; walk?: number })
 /* ── Kalender ──────────────────────────────────────── */
 
 /** Stikkord som gir kake foran hendelsen */
-const CAKE = /bursdag|fødselsdag|bday|birthday|\bår\s+i\s+dag\b/i;
+// «Bursdagskort» og «bursdagsgave» er ikke bursdager i seg selv
+const CAKE = /(bursdag|fødselsdag)(?!s?(kort|gave))|bday|birthday/i;
 
 /** Liten strektegnet kake i samme stil som værikonene */
 function Cake() {
@@ -366,7 +376,38 @@ function Cake() {
   );
 }
 
-function Calendar({ d, now }: { d: CalendarData; now: Date }) {
+function EventCard({ e, onClose }: { e: CalEvent; onClose: () => void }) {
+  const start = new Date(e.start);
+  const end = new Date(e.end);
+  const sameDay = dayKey(start) === dayKey(new Date(end.getTime() - 1));
+  const when = e.allDay
+    ? sameDay
+      ? `${cap(fmt(start, { weekday: "long", day: "numeric", month: "long" }))} · hele dagen`
+      : `${fmt(start, { day: "numeric", month: "long" })} – ${fmt(new Date(end.getTime() - 1), { day: "numeric", month: "long" })}`
+    : `${cap(fmt(start, { weekday: "long", day: "numeric", month: "long" }))} · ${hm(start)}–${hm(end)}`;
+  return (
+    <div className="hb-overlay" onClick={onClose}>
+      <div className="hb-card" style={{ borderTopColor: e.color ?? "var(--ink)" }}>
+        {e.cal && (
+          <div className="hb-card-cal">
+            <i style={{ background: e.color }} />
+            {e.cal}
+          </div>
+        )}
+        <h3 className="hb-card-title">
+          {CAKE.test(e.title) && <Cake />}
+          {e.title}
+        </h3>
+        <div className="hb-card-when">{when}</div>
+        {e.location && <div className="hb-card-loc">{e.location}</div>}
+        {e.description && <p className="hb-card-desc">{e.description}</p>}
+        <div className="hb-card-close">Trykk for å lukke</div>
+      </div>
+    </div>
+  );
+}
+
+function Calendar({ d, now, onOpen }: { d: CalendarData; now: Date; onOpen: (e: CalEvent) => void }) {
   if ("notConfigured" in d) {
     return (
       <>
@@ -411,7 +452,7 @@ function Calendar({ d, now }: { d: CalendarData; now: Date }) {
               const end = new Date(e.end);
               const ongoing = !e.allDay && start <= now && end > now;
               return (
-                <div key={`${e.cal}${e.start}${e.title}`} className={ongoing ? "hb-ev now" : "hb-ev"}>
+                <div key={`${e.cal}${e.start}${e.title}`} className={ongoing ? "hb-ev now" : "hb-ev"} onClick={() => onOpen(e)}>
                   <i className="hb-bar" style={{ background: e.color ?? "var(--ink)" }} />
                   <span className="hb-ev-t">{e.allDay ? "Hele dagen" : `${hm(start)}–${hm(end)}`}</span>
                   <span className="hb-ev-title">

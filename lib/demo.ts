@@ -100,7 +100,7 @@ export function demoData(slide: Slide): unknown {
             ev("Tannlege", 0, Math.max(now + 2, 15), Math.max(now + 3, 16), a),
             ev("Trening", 0, Math.max(now + 4, 19), Math.max(now + 5, 20), b),
             ev("Planleggingsdag – stengt", 1, 0, 24, c, true),
-            ev("Middag hos besteforeldre", 1, 17, 19, a),
+            ev("Middag hos besteforeldre, husk å ta med gave og bursdagskort til mormor", 1, 17, 19, a),
             ev("Lagkamp borte", 2, 10, 12, b),
             ev("Foreldremøte", 3, 18, 19.5, c),
             ev("Bursdag Ola", 4, 12, 12.5, a),

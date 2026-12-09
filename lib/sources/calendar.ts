@@ -7,6 +7,8 @@ export type CalEvent = {
   end: string;
   allDay: boolean;
   location?: string;
+  /** Beskrivelsen fra kalenderen (forkortet) */
+  description?: string;
   /** Navn og farge på kalenderen hendelsen kommer fra (når slide har flere kalendere) */
   cal?: string;
   color?: string;
@@ -85,6 +87,7 @@ function parse(text: string, from: Date, to: Date, cal?: string, color?: string)
           end: new Date(inst.end ?? inst.start).toISOString(),
           allDay: Boolean(inst.isFullDay),
           location: typeof ev.location === "string" ? ev.location : undefined,
+          description: typeof ev.description === "string" && ev.description.trim() ? ev.description.trim().slice(0, 600) : undefined,
           cal,
           color,
         });
