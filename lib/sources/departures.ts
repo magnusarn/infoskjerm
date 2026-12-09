@@ -107,7 +107,8 @@ async function getTripBoard(board: Board, walkFrom?: { lat: number; lon: number 
     .slice(0, t.count ?? 2);
 
   const data: BoardData = { title: board.title, stopName: sp?.name ?? "", departures: [], notices: [], trips, toName: t.toName };
-  if (walkFrom && board.walk !== false && sp?.latitude) {
+  if (board.walkMinutes !== undefined) data.walkMinutes = board.walkMinutes;
+  else if (walkFrom && board.walk !== false && sp?.latitude) {
     data.walkMinutes = await walkMinutes(walkFrom, board.stopId, { lat: sp.latitude, lon: sp.longitude });
   }
   return data;
@@ -122,7 +123,8 @@ async function getBoard(board: Board, walkFrom?: { lat: number; lon: number }): 
     if (result.departures.length) break;
   }
   const { _coords, _id, ...data } = result!;
-  if (walkFrom && board.walk !== false && _coords && _id) data.walkMinutes = await walkMinutes(walkFrom, _id, _coords);
+  if (board.walkMinutes !== undefined) data.walkMinutes = board.walkMinutes;
+  else if (walkFrom && board.walk !== false && _coords && _id) data.walkMinutes = await walkMinutes(walkFrom, _id, _coords);
   return data;
 }
 

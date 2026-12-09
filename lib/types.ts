@@ -19,6 +19,8 @@ export type Board = {
   max?: number;
   /** Sett til false for å skjule gangtid (f.eks. en stasjon som ligger langt unna) */
   walk?: boolean;
+  /** Fast gangtid i minutter (overstyrer den beregnede fra Entur), f.eks. når det tar lengre tid fra døra enn kartet tror */
+  walkMinutes?: number;
   /** Gjør tavla til en reiseboks: neste reiser fra stopId til denne holdeplassen (f.eks. «Neste tog til Hamar») */
   trip?: { toStopId: string; toName: string; count?: number };
 };

@@ -33,10 +33,11 @@ export const HJEMMESKJERM: Screen = {
       // Hvert minutt holder for minuttvisningen, og halverer kall og CPU hos Vercel
       refresh: 60,
       walkFrom: { lat: HJEM.lat, lon: HJEM.lon },
+      // Gangtid fra døra, slik det faktisk tar (kartet regner kortere)
       boards: [
-        { title: "T-bane fra Ensjø mot sentrum", stopId: "NSR:StopPlace:59762", modes: ["metro"], towards: SENTRUM_T, max: 3 },
-        { title: "T-bane fra Hasle mot sentrum", stopId: "NSR:StopPlace:58191", modes: ["metro"], towards: SENTRUM_T, max: 3 },
-        { title: "Buss fra Gladengveien", stopId: "NSR:StopPlace:6056", modes: ["bus"], max: 3 },
+        { title: "T-bane fra Ensjø mot sentrum", stopId: "NSR:StopPlace:59762", modes: ["metro"], towards: SENTRUM_T, max: 3, walkMinutes: 20 },
+        { title: "T-bane fra Hasle mot sentrum", stopId: "NSR:StopPlace:58191", modes: ["metro"], towards: SENTRUM_T, max: 3, walkMinutes: 15 },
+        { title: "Buss fra Gladengveien", stopId: "NSR:StopPlace:6056", modes: ["bus"], max: 3, walkMinutes: 10 },
       ],
     },
     {
