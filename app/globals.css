@@ -476,4 +476,5 @@ p.hb-row { font-size: 22px; }
 .hb-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 18px; color: var(--soft); }
 .hb-flags { display: flex; gap: 12px; }
 .hb-flag { background: #e6dccb; color: var(--ink); padding: 3px 12px; border-radius: 999px; font-weight: 600; }
+.hb-fs { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .hb-flag.warn { background: #a8483d; color: var(--paper); }

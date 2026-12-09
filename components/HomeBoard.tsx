@@ -50,6 +50,8 @@ export default function HomeBoard({
     return i < 0 ? undefined : cache[i];
   };
   const failed = [at("weather"), at("departures"), at("calendar")].some((e) => e?.error && e.data);
+  const fs = useFullscreen();
+  useWakeLock();
 
   return (
     <div className="hb">
@@ -82,10 +84,71 @@ export default function HomeBoard({
           {!online && <span className="hb-flag warn">Frakoblet – viser siste data</span>}
           {online && failed && <span className="hb-flag warn">Kunne ikke oppdatere alt</span>}
           {demo && <span className="hb-flag">Demo-data</span>}
+          {fs.canEnter && (
+            <button type="button" className="hb-flag hb-fs" onClick={fs.enter}>
+              ⛶ Fullskjerm
+            </button>
+          )}
         </span>
       </footer>
     </div>
   );
+}
+
+/**
+ * Fullskjerm-knapp: vises bare når nettleseren støtter det og siden ikke allerede er i fullskjerm
+ * eller åpnet fra Hjem-skjermen (da er den allerede uten menyer).
+ * Merk: fullskjerm i nettleseren avsluttes når siden lastes på nytt (om morgenen og ved ny versjon),
+ * så på iPad er «Legg til på Hjem-skjerm» det som varer.
+ */
+function useFullscreen() {
+  const [state, setState] = useState({ canEnter: false });
+  useEffect(() => {
+    const el: any = document.documentElement;
+    const update = () => {
+      const doc: any = document;
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+      const inFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+      const supported = Boolean(el.requestFullscreen || el.webkitRequestFullscreen);
+      setState({ canEnter: supported && !standalone && !inFs });
+    };
+    update();
+    document.addEventListener("fullscreenchange", update);
+    document.addEventListener("webkitfullscreenchange", update);
+    return () => {
+      document.removeEventListener("fullscreenchange", update);
+      document.removeEventListener("webkitfullscreenchange", update);
+    };
+  }, []);
+  const enter = () => {
+    const el: any = document.documentElement;
+    (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
+  };
+  return { ...state, enter };
+}
+
+/** Holder skjermen våken (iPad/nettbrett) så lenge siden er synlig */
+function useWakeLock() {
+  useEffect(() => {
+    const nav: any = navigator;
+    if (!nav.wakeLock) return;
+    let lock: any;
+    const take = async () => {
+      try {
+        if (document.visibilityState === "visible") lock = await nav.wakeLock.request("screen");
+      } catch {
+        /* ikke tillatt nå – prøver igjen ved neste trykk eller når siden blir synlig */
+      }
+    };
+    take();
+    document.addEventListener("visibilitychange", take);
+    document.addEventListener("click", take);
+    return () => {
+      document.removeEventListener("visibilitychange", take);
+      document.removeEventListener("click", take);
+      lock?.release?.().catch?.(() => {});
+    };
+  }, []);
 }
 
 /**

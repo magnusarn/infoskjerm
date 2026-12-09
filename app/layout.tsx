@@ -8,8 +8,15 @@ import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Infoskjerm", robots: { index: false, follow: false } };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const metadata: Metadata = {
+  title: "Infoskjerm",
+  robots: { index: false, follow: false },
+  // «Legg til på Hjem-skjerm» på iPad/iPhone åpner siden i fullskjerm uten Safari-menyene.
+  // Ingen manifest med start_url: da husker iPad hele adressen, inkludert ?key=…
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Infoskjerm" },
+  other: { "apple-mobile-web-app-capable": "yes" }, // eldre iPadOS
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
