@@ -54,6 +54,10 @@ export default function HomeBoard({
   // Trykk viser hele skjermen i ett minutt.
   const [peekUntil, setPeekUntil] = useState(0);
   const night = Boolean(quiet) && (now?.getTime() ?? 0) > peekUntil;
+  // Mørk bakgrunn også i kantene rundt bildet (iPad har annet format enn 16:9)
+  useEffect(() => {
+    document.body.classList.toggle("hb-is-night", night);
+  }, [night]);
   const fs = useFullscreen();
   const shift = usePixelShift();
   // Trykk på en kalenderhendelse viser hele teksten i et kort; lukkes ved trykk eller etter 20 sek
@@ -82,6 +86,13 @@ export default function HomeBoard({
         <div className="hb-date">{now ? cap(fmt(now, { weekday: "long", day: "numeric", month: "long" })) : ""}</div>
         <div className="hb-clock">{now ? hm(now) : ""}</div>
       </header>
+
+      {quiet && (
+        <div className="hb-peek">
+          Nattmodus: dataene oppdateres ikke mellom kl. {quiet.from} og {quiet.to}, så avgangene kan mangle og være utdaterte.
+          Skjermen går tilbake til klokka om ett minutt.
+        </div>
+      )}
 
       <div className="hb-cols">
         <section className="hb-col hb-weather">
@@ -481,7 +492,7 @@ function Calendar({ d, now, onOpen }: { d: CalendarData; now: Date; onOpen: (e: 
       <div className="hb-days-list">
         {[...groups.entries()].map(([k, evs]) => (
           <div key={k} className="hb-cal-day">
-            <div className="hb-cal-label">{label(k)}</div>
+            <div className={k === today || k === tomorrow ? "hb-cal-label near" : "hb-cal-label"}>{label(k)}</div>
             {evs.map((e) => {
               const start = new Date(e.start);
               const end = new Date(e.end);

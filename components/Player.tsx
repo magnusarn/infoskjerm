@@ -64,7 +64,16 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
   // ── Skaler 1920×1080-scenen til hvilken som helst skjerm ──
   useEffect(() => {
     const fit = () => {
-      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Hjemmeskjermen fyller høyere skjermer (iPad er 4:3) ved å gjøre scenen høyere i stedet for å få kanter
+      if (layout === "home" && h / w > 1080 / 1920) {
+        stageRef.current?.style.setProperty("height", `${Math.round((1920 * h) / w)}px`);
+        stageRef.current?.style.setProperty("--scale", String(w / 1920));
+        return;
+      }
+      stageRef.current?.style.removeProperty("height");
+      const s = Math.min(w / 1920, h / 1080);
       stageRef.current?.style.setProperty("--scale", String(s));
     };
     fit();
@@ -187,7 +196,7 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
   // ── Hjemmeskjerm: alt på én side, ingen rotasjon ──
   if (layout === "home") {
     return (
-      <div className={`viewport home-viewport${pointer ? " pointer" : ""}${quiet ? " night" : ""}`}>
+      <div className={`viewport home-viewport${pointer ? " pointer" : ""}`}>
         <div className="stage home-stage" ref={stageRef}>
           <HomeBoard slides={slides} cache={cache} online={online} quiet={quiet ? quietHours : null} demo={query.demo === "1"} />
         </div>

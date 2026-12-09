@@ -417,7 +417,9 @@ body { -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums ta
 }
 .home-stage { background: var(--paper); color: var(--ink); }
 /* Nattmodus (stille timer): nesten svart, dempet klokke som vandrer sakte rundt */
-.home-viewport.night, .home-viewport.night .home-stage { background: #0b0a09; }
+body.hb-is-night .home-viewport, body.hb-is-night .home-stage { background: #0b0a09; }
+.hb-peek ~ .hb-cols .hb-day:nth-child(4) { display: none; }
+.hb-peek { margin-top: 22px; padding: 14px 22px; background: #e6dccb; border-left: 6px solid #b8643e; font-size: 23px; line-height: 1.35; }
 .hb-night { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .hb-night-clock { font-family: var(--hb-serif); font-size: 190px; line-height: 1; color: #4a463f; text-align: center; transition: transform 3s ease-in-out; }
 .hb-night-date { font-family: var(--sans); font-size: 30px; color: #3a3631; margin-top: 18px; }
@@ -470,6 +472,7 @@ p.hb-row { font-size: 22px; }
 .hb-key.off { text-decoration: line-through; opacity: 0.6; }
 .hb-days-list { display: flex; flex-direction: column; gap: 22px; }
 .hb-cal-day.cut, .hb-ev.cut { display: none; }
+.hb-cal-label.near { font-size: 36px; } /* «I dag» og «I morgen» 20 % større enn de andre dagene */
 .hb-cal-label { font-family: var(--hb-serif); font-size: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
 .hb-ev { display: grid; grid-template-columns: 5px 150px 1fr auto; align-items: center; gap: 14px; padding: 6px 0; font-size: 25px; }
 .hb-bar { align-self: stretch; border-radius: 3px; }
