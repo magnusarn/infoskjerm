@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { clientIp, hasAccess, isProtected } from "@/lib/auth";
 import type { Slide } from "@/lib/types";
 import Player from "@/components/Player";
+import { QUIET } from "@/lib/quiet";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,10 @@ export default async function ScreenPage({
   const screen = SCREENS[id];
   if (!screen) notFound();
 
-  if (!hasAccess(screen, sp.key, clientIp(await headers()))) {
+  const ok = hasAccess(screen, sp.key, clientIp(await headers()));
+  // Skjulte skjermer later som de ikke finnes uten riktig nøkkel
+  if (!ok && screen.hidden) notFound();
+  if (!ok) {
     return (
       <main className="locked">
         <h1>Denne skjermen er låst</h1>
@@ -44,9 +48,11 @@ export default async function ScreenPage({
       screenId={id}
       name={screen.name}
       xmas={screen.xmas}
+      layout={screen.layout}
+      quietHours={screen.quiet === undefined ? QUIET : screen.quiet}
       slides={screen.slides.map(resolve)}
       query={{ key: sp.key, demo: sp.demo }}
-      unprotected={screen.private && !isProtected()}
+      unprotected={screen.private && !screen.keyEnv && !isProtected()}
       only={sp.slide !== undefined ? Number(sp.slide) : undefined}
     />
   );

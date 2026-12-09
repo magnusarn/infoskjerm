@@ -9,6 +9,14 @@ import type { Screen } from "./types";
  *    må forespørselen i tillegg komme fra en av disse adressene.
  */
 export function hasAccess(screen: Screen, key: string | null | undefined, ip?: string | null) {
+  // Skjermer med egen nøkkel (f.eks. hjemmeskjermen): bare den nøkkelen gjelder, og den må være satt
+  if (screen.keyEnv) {
+    const secret = process.env[screen.keyEnv];
+    if (!secret || !key) return false;
+    const a = Buffer.from(key);
+    const b = Buffer.from(secret);
+    return a.length === b.length && timingSafeEqual(a, b);
+  }
   if (!screen.private) return true;
   return keyOk(key) && ipOk(ip);
 }

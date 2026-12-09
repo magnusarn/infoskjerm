@@ -16,6 +16,7 @@ import TrafficView from "./slides/Traffic";
 import BuyPricesView from "./slides/BuyPrices";
 import { IframeView, YoutubeView, ImageView, MessageView } from "./slides/Embeds";
 import Garland from "./Garland";
+import HomeBoard from "./HomeBoard";
 import type { Screen } from "@/lib/types";
 
 type Props = {
@@ -27,6 +28,9 @@ type Props = {
   /** ?slide=2 låser visningen til én slide (nyttig ved oppsett) */
   only?: number;
   xmas?: Screen["xmas"];
+  layout?: Screen["layout"];
+  /** Stille timer for skjermen (null = aldri) */
+  quietHours?: { from: string; to: string } | null;
 };
 
 type Entry = { data?: any; error?: string; at?: number };
@@ -43,14 +47,14 @@ const SOURCES: Record<string, string> = {
   ski: "Snø: NVE / seNorge (modellberegnet) · Vær og webkamera: MET Norway / Yr",
 };
 
-export default function Player({ screenId, name, slides, query, unprotected, only, xmas }: Props) {
+export default function Player({ screenId, name, slides, query, unprotected, only, xmas, layout, quietHours = QUIET }: Props) {
   const [index, setIndex] = useState(only ?? 0);
   const [cache, setCache] = useState<Record<number, Entry>>({});
   const [online, setOnline] = useState(true);
   // Stille timer: vis en merknad om at dataene ikke oppdateres før om morgenen
   const [quiet, setQuiet] = useState(false);
   useEffect(() => {
-    const tick = () => setQuiet(isQuiet());
+    const tick = () => setQuiet(isQuiet(undefined, quietHours));
     tick();
     const t = setInterval(tick, 30_000);
     return () => clearInterval(t);
@@ -96,7 +100,7 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
       if (!(DATA_TYPES as readonly string[]).includes(s.type)) return;
       load(i); // alltid én gang ved oppstart, så skjermen aldri står tom
       // Ingen oppdateringer i stille timer (TV-ene er av)
-      timers.push(setInterval(() => !isQuiet() && load(i), (REFRESH[s.type] ?? 300) * 1000));
+      timers.push(setInterval(() => !isQuiet(undefined, quietHours) && load(i), (s.refresh ?? REFRESH[s.type] ?? 300) * 1000));
     });
     return () => timers.forEach(clearInterval);
   }, [slides, load]);
@@ -162,9 +166,9 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
   // ── Last siden på nytt ved ny deploy, hver 6. time, og når stille timer er over ──
   useEffect(() => {
     let first: string | undefined;
-    let wasQuiet = isQuiet();
+    let wasQuiet = isQuiet(undefined, quietHours);
     const check = async () => {
-      const quiet = isQuiet();
+      const quiet = isQuiet(undefined, quietHours);
       if (wasQuiet && !quiet) return location.reload(); // morgen: ny versjon og ferske data
       wasQuiet = quiet;
       if (quiet) return; // ingen kall mens TV-ene er av
@@ -176,9 +180,20 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
     };
     check();
     const a = setInterval(check, 2 * 60_000);
-    const b = setTimeout(() => !isQuiet() && location.reload(), 6 * 3600_000);
+    const b = setTimeout(() => !isQuiet(undefined, quietHours) && location.reload(), 6 * 3600_000);
     return () => (clearInterval(a), clearTimeout(b));
   }, []);
+
+  // ── Hjemmeskjerm: alt på én side, ingen rotasjon ──
+  if (layout === "home") {
+    return (
+      <div className={pointer ? "viewport home-viewport pointer" : "viewport home-viewport"}>
+        <div className="stage home-stage" ref={stageRef}>
+          <HomeBoard slides={slides} cache={cache} online={online} quiet={quiet ? quietHours : null} demo={query.demo === "1"} />
+        </div>
+      </div>
+    );
+  }
 
   if (!visible.length) {
     return (
@@ -229,7 +244,7 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
           <div className="meta">
             {quiet && (
               <span className="quiet-note">
-                Henter ikke nye data etter kl. {QUIET.from} · oppdateres igjen kl. {QUIET.to}
+                Henter ikke nye data etter kl. {quietHours?.from} · oppdateres igjen kl. {quietHours?.to}
               </span>
             )}
             {unprotected && <span className="warn">Ikke beskyttet – sett SCREEN_KEY</span>}

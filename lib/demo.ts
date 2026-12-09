@@ -77,6 +77,37 @@ export function demoData(slide: Slide): unknown {
         }),
       };
     case "calendar":
+      if (slide.calendars?.length) {
+        const [a, b, c] = slide.calendars;
+        const ev = (title: string, d: number, s: number, e: number, cal = a, allDay = false) => {
+          const base = new Date();
+          base.setHours(0, 0, 0, 0);
+          return {
+            title,
+            start: new Date(+base + d * 86400_000 + s * 3600_000).toISOString(),
+            end: new Date(+base + d * 86400_000 + e * 3600_000).toISOString(),
+            allDay,
+            cal: cal?.name,
+            color: cal?.color,
+          };
+        };
+        const now = new Date().getHours();
+        return {
+          calendars: slide.calendars.map((k) => ({ name: k.name, color: k.color })),
+          events: [
+            ev("Nissefest", 0, 0, 24, c, true),
+            ev("Levering", 0, Math.max(now + 0.5, 7.5), Math.max(now + 0.75, 7.75), c),
+            ev("Tannlege", 0, Math.max(now + 2, 15), Math.max(now + 3, 16), a),
+            ev("Trening", 0, Math.max(now + 4, 19), Math.max(now + 5, 20), b),
+            ev("Planleggingsdag – stengt", 1, 0, 24, c, true),
+            ev("Middag hos besteforeldre", 1, 17, 19, a),
+            ev("Lagkamp borte", 2, 10, 12, b),
+            ev("Foreldremøte", 3, 18, 19.5, c),
+            ev("Klipp", 4, 12, 12.5, a),
+            ev("Cup", 5, 9, 15, b),
+          ].filter((e) => new Date(e.end) > new Date()),
+        };
+      }
       return {
         events: [
           ["Mandagsmøte", 0, 9, 9.5, false],

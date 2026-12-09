@@ -19,9 +19,10 @@ export function osloMinutes(d = new Date()) {
   return h * 60 + m;
 }
 
-export function isQuiet(d = new Date()) {
+export function isQuiet(d = new Date(), q: { from: string; to: string } | null = QUIET) {
+  if (!q) return false;
   const now = osloMinutes(d);
-  const from = minutes(QUIET.from);
-  const to = minutes(QUIET.to);
+  const from = minutes(q.from);
+  const to = minutes(q.to);
   return from > to ? now >= from || now < to : now >= from && now < to;
 }

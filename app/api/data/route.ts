@@ -21,7 +21,12 @@ export async function GET(req: NextRequest) {
   const screen = SCREENS[q.get("screen") ?? ""];
   const slide = screen?.slides[Number(q.get("i"))];
   if (!screen || !slide) return NextResponse.json({ error: "Ukjent skjerm eller slide" }, { status: 404 });
-  if (!hasAccess(screen, q.get("key"), clientIp(req.headers))) return NextResponse.json({ error: "Ingen tilgang" }, { status: 401 });
+  if (!hasAccess(screen, q.get("key"), clientIp(req.headers))) {
+    // Skjulte skjermer avslører ikke at de finnes
+    return screen.hidden
+      ? NextResponse.json({ error: "Ukjent skjerm eller slide" }, { status: 404 })
+      : NextResponse.json({ error: "Ingen tilgang" }, { status: 401 });
+  }
 
   if (q.get("demo") === "1" || process.env.DEMO === "1") return NextResponse.json(demoData(slide));
 

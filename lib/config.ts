@@ -67,6 +67,8 @@ const AVGANGER_HAMAR = {
   ],
 };
 
+import { HJEMMESKJERM } from "./hjem";
+
 export const SCREENS: Record<string, Screen> = {
   "kontor-1": {
     name: "Skøyen",
@@ -167,4 +169,6 @@ export const SCREENS: Record<string, Screen> = {
       { type: "news", seconds: 20, title: "Siste nytt", feeds: [NRK] },
     ],
   },
+  // Privat hjemmeskjerm – skjult, egen nøkkel, alt oppsett i lib/hjem.ts
+  hjemmeskjerm: HJEMMESKJERM,
 };

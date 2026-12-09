@@ -1,4 +1,8 @@
-type Base = { seconds: number };
+type Base = {
+  seconds: number;
+  /** Overstyrer hvor ofte data hentes på nytt (sekunder). Ellers brukes REFRESH for typen. */
+  refresh?: number;
+};
 
 export type WeatherSlide = Base & { type: "weather"; place: string; lat: number; lon: number; altitude?: number };
 /** Én avgangstavle: én holdeplass, eventuelt filtrert på transportmiddel og retning */
@@ -27,7 +31,9 @@ export type DeparturesSlide = Base & {
   /** Startpunkt for gangtid til holdeplassene (kontoret) */
   walkFrom?: { lat: number; lon: number };
 };
-export type CalendarSlide = Base & { type: "calendar"; title: string; days?: number };
+/** Én kalender (ICS-lenke i miljøvariabelen `env`), vist i fargen `color` */
+export type CalendarSource = { name: string; color: string; env: string };
+export type CalendarSlide = Base & { type: "calendar"; title: string; days?: number; calendars?: CalendarSource[]; max?: number };
 /** Én nyhetskilde. `urls` prøves i rekkefølge – første som svarer brukes. */
 export type Feed = { name: string; urls: string[] };
 export type NewsSlide = Base & { type: "news"; title: string; feeds: Feed[]; max?: number };
@@ -101,6 +107,14 @@ export type Screen = {
    * offset: lyspærenummeret slyngen starter på, så fargene fortsetter fra nabo-TV-en (24 per skjerm).
    */
   xmas?: { fasten: "left" | "right" | "both"; offset?: number };
+  /** Skjult skjerm: vises ikke i oversikten og gir 404 uten riktig nøkkel */
+  hidden?: boolean;
+  /** Egen nøkkel (navnet på miljøvariabelen). SCREEN_KEY og ALLOWED_IPS gjelder da ikke. */
+  keyEnv?: string;
+  /** "home": alt på én side i stedet for roterende slides */
+  layout?: "home";
+  /** Stille timer for denne skjermen (norsk tid). null = aldri stille. Standard: QUIET i lib/quiet.ts */
+  quiet?: { from: string; to: string } | null;
 };
 
 /** Slide-typer som henter data fra /api/data */
