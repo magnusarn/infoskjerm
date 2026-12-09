@@ -40,7 +40,8 @@ export type DeparturesData = { title?: string; boards: BoardData[]; columns?: nu
 function query(board: Board, stopId: string) {
   const modes = board.modes?.length ? `, whiteListedModes: [${board.modes.join(", ")}]` : "";
   // Med retningsfilter henter vi flere avganger, og hele stoppmønsteret, så vi kan sile etterpå
-  const n = board.towards?.length ? 40 : (board.max ?? 8) + 4;
+  // Med fast gangtid hopper vi over avgangene man ikke rekker, så da trengs også flere
+  const n = board.towards?.length ? 40 : board.walkMinutes ? 25 : (board.max ?? 8) + 4;
   const pattern = board.towards?.length ? "quays { name }" : "";
   return `{
     stopPlace(id: "${stopId}") {
@@ -166,7 +167,10 @@ async function getBoardAt(board: Board, stopId: string): Promise<BoardData & { _
   if (!sp) throw new Error(`Fant ikke holdeplass ${stopId}`);
 
   const towards = board.towards?.map((t) => t.toLowerCase());
+  // Fast gangtid: bare avganger man rekker (med ett minutts slingring; skjermen siler nøyaktig selv)
+  const earliest = board.walkMinutes ? Date.now() + (board.walkMinutes - 1) * 60_000 : 0;
   const calls = (sp.estimatedCalls as any[]).filter((c) => {
+    if (earliest && new Date(c.expectedDepartureTime).getTime() < earliest) return false;
     if (!towards) return true;
     const later: { name: string }[] = (c.serviceJourney?.quays ?? []).slice(c.stopPositionInPattern + 1);
     return later.some((q) => towards.some((t) => q.name?.toLowerCase().includes(t)));
