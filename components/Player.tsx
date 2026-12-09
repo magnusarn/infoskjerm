@@ -64,8 +64,9 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
   // ── Skaler 1920×1080-scenen til hvilken som helst skjerm ──
   useEffect(() => {
     const fit = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const box = stageRef.current?.parentElement;
+      const w = box?.clientWidth || window.innerWidth;
+      const h = box?.clientHeight || window.innerHeight;
       // Hjemmeskjermen fyller høyere skjermer (iPad er 4:3) ved å gjøre scenen høyere i stedet for å få kanter
       if (layout === "home" && h / w > 1080 / 1920) {
         stageRef.current?.style.setProperty("height", `${Math.round((1920 * h) / w)}px`);

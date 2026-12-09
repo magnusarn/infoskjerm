@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Viewport } from "next";
 import { SCREENS } from "@/lib/config";
 import { headers } from "next/headers";
 import { clientIp, hasAccess, isProtected } from "@/lib/auth";
@@ -7,6 +8,17 @@ import Player from "@/components/Player";
 import { QUIET } from "@/lib/quiet";
 
 export const dynamic = "force-dynamic";
+
+/** Farge på statuslinjen på iPad/iPhone: papir på hjemmeskjermen, KAR-mørk ellers */
+export async function generateViewport({ params }: { params: Promise<{ id: string }> }): Promise<Viewport> {
+  const { id } = await params;
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: SCREENS[id]?.layout === "home" ? "#f3eee4" : "#231f20",
+  };
+}
 
 /** Fyller inn verdier som ligger i miljøvariabler (URL-er, video-ID-er) */
 function resolve(slide: Slide): Slide {
