@@ -416,6 +416,11 @@ body { -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums ta
   color: var(--ink);
 }
 .home-stage { background: var(--paper); color: var(--ink); }
+/* Nattmodus (stille timer): nesten svart, dempet klokke som vandrer sakte rundt */
+.home-viewport.night, .home-viewport.night .home-stage { background: #0b0a09; }
+.hb-night { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.hb-night-clock { font-family: var(--hb-serif); font-size: 190px; line-height: 1; color: #4a463f; text-align: center; transition: transform 3s ease-in-out; }
+.hb-night-date { font-family: var(--sans); font-size: 30px; color: #3a3631; margin-top: 18px; }
 .hb { position: absolute; inset: 0; padding: 56px 80px 40px; display: flex; flex-direction: column; transition: transform 3s ease-in-out; }
 .hb-muted { color: var(--soft); }
 

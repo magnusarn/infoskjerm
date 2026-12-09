@@ -187,7 +187,7 @@ export default function Player({ screenId, name, slides, query, unprotected, onl
   // ── Hjemmeskjerm: alt på én side, ingen rotasjon ──
   if (layout === "home") {
     return (
-      <div className={pointer ? "viewport home-viewport pointer" : "viewport home-viewport"}>
+      <div className={`viewport home-viewport${pointer ? " pointer" : ""}${quiet ? " night" : ""}`}>
         <div className="stage home-stage" ref={stageRef}>
           <HomeBoard slides={slides} cache={cache} online={online} quiet={quiet ? quietHours : null} demo={query.demo === "1"} />
         </div>

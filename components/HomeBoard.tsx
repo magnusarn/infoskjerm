@@ -50,6 +50,10 @@ export default function HomeBoard({
     return i < 0 ? undefined : cache[i];
   };
   const failed = [at("weather"), at("departures"), at("calendar")].some((e) => e?.error && e.data);
+  // Nattmodus i stille timer: nesten svart skjerm med en dempet klokke (hviler skjermen, lyser ikke opp gangen).
+  // Trykk viser hele skjermen i ett minutt.
+  const [peekUntil, setPeekUntil] = useState(0);
+  const night = Boolean(quiet) && (now?.getTime() ?? 0) > peekUntil;
   const fs = useFullscreen();
   const shift = usePixelShift();
   // Trykk på en kalenderhendelse viser hele teksten i et kort; lukkes ved trykk eller etter 20 sek
@@ -60,6 +64,17 @@ export default function HomeBoard({
     return () => clearTimeout(t);
   }, [open]);
   useWakeLock();
+
+  if (night) {
+    return (
+      <div className="hb-night" onClick={() => setPeekUntil(Date.now() + 60_000)}>
+        <div className="hb-night-clock" style={{ transform: `translate(${shift.x * 6}px, ${shift.y * 8}px)` }}>
+          {now ? hm(now) : ""}
+          <div className="hb-night-date">{now ? cap(fmt(now, { weekday: "long", day: "numeric", month: "long" })) : ""}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="hb" style={{ transform: `translate(${shift.x}px, ${shift.y}px)` }}>
